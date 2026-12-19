@@ -1,0 +1,257 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/8"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="48"
+        x:Class="AStatus.MainWindow"
+        Title="AStatus"
+        Width="560" Height="48"
+        SystemDecorations="None"
+        ExtendClientAreaToDecorationsHint="True"
+        TransparencyLevelHint="Mica, AcrylicBlur, Transparent"
+        TransparencyBackgroundFallback="Transparent"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        CanResize="False"
+        SizeToContent="Manual">
+  <Window.Resources>
+    <!-- 玻璃上缘 1px 高光 -->
+    <LinearGradientBrush x:Key="GlassHighlight" StartPoint="0%,0%" EndPoint="100%,0%">
+      <GradientStop Color="#40FFFFFF" Offset="0" />
+      <GradientStop Color="#12FFFFFF" Offset="0.5" />
+      <GradientStop Color="#40FFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <!-- 左上角柔光源：Fluent 2 Acrylic 的光照方向 -->
+    <RadialGradientBrush x:Key="LightSource" Center="0%,0%" RadiusX="0.9" RadiusY="1.6" GradientOrigin="0%,0%">
+      <GradientStop Color="#14FFFFFF" Offset="0" />
+      <GradientStop Color="#00FFFFFF" Offset="1" />
+    </RadialGradientBrush>
+    <!-- 时间胶囊的微弱纵向渐变 -->
+    <LinearGradientBrush x:Key="PillSheen" StartPoint="0%,0%" EndPoint="0%,100%">
+      <GradientStop Color="#0FFFFFFF" Offset="0" />
+      <GradientStop Color="#05FFFFFF" Offset="1" />
+    </LinearGradientBrush>
+  </Window.Resources>
+
+  <Window.Styles>
+    <!-- 岛式容器：Fluent 2 Acrylic -->
+    <Style Selector="Border.shell">
+      <Setter Property="Background" Value="{DynamicResource BarBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BarBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BoxShadow" Value="0 2 4 0 #33000000, 0 6 16 2 #3D000000" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.2" Easing="CircularEaseOut" />
+          <BrushTransition Property="Background" Duration="0:0:0.2" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <!-- 悬停时轻微增亮，提示可操作 -->
+    <Style Selector="Border.shell:pointerover">
+      <Setter Property="Background" Value="{DynamicResource BarBackgroundHover}" />
+    </Style>
+
+    <!-- 玻璃上缘高光 -->
+    <Style Selector="Border.glass-highlight">
+      <Setter Property="Height" Value="1" />
+      <Setter Property="Margin" Value="16,1,16,0" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="Background" Value="{StaticResource GlassHighlight}" />
+    </Style>
+
+    <!-- 左上角光源 -->
+    <Style Selector="Border.light-source">
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="Background" Value="{StaticResource LightSource}" />
+    </Style>
+
+    <!-- 状态点：外圈柔光 -->
+    <Style Selector="Ellipse.status-ring">
+      <Setter Property="Width" Value="14" />
+      <Setter Property="Height" Value="14" />
+      <Setter Property="StrokeThickness" Value="1" />
+      <Setter Property="Opacity" Value="0.4" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Stroke" Duration="0:0:0.35" />
+        </Transitions>
+      </Setter>
+    </Style>
+
+    <!-- working 状态下的扩散脉冲光环 -->
+    <Style Selector="Ellipse.status-pulse">
+      <Setter Property="Width" Value="8" />
+      <Setter Property="Height" Value="8" />
+      <Setter Property="StrokeThickness" Value="1" />
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
+    <!-- 状态点：内核 + 同色光晕 -->
+    <Style Selector="Ellipse.status-core">
+      <Setter Property="Width" Value="8" />
+      <Setter Property="Height" Value="8" />
+      <Setter Property="Effect">
+        <DropShadowEffect BlurRadius="8" Opacity="0.85" OffsetX="0" OffsetY="0" Color="#34D399" />
+      </Setter>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Fill" Duration="0:0:0.35" />
+        </Transitions>
+      </Setter>
+    </Style>
+
+    <!-- 时间胶囊 -->
+    <Style Selector="Border.pill">
+      <Setter Property="Background" Value="{StaticResource PillSheen}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BarPillBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.pill-icon">
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource BarTitleForeground}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+
+    <!-- Fluent 2 Type Ramp -->
+    <Style Selector="TextBlock.caption">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="FontFamily" Value="Consolas, Cascadia Mono, monospace" />
+      <Setter Property="Foreground" Value="{DynamicResource BarTitleForeground}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="0.2" />
+      <Setter Property="Foreground" Value="{DynamicResource BarTitleForeground}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="TextBlock.message">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource BarMessageForeground}" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- 图标按钮 -->
+    <Style Selector="Button.icon">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.icon /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BarHoverBackground}" />
+    </Style>
+    <Style Selector="Button.icon:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BarPressedBackground}" />
+    </Style>
+    <Style Selector="TextBlock.icon-glyph">
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Foreground" Value="{DynamicResource BarMessageForeground}" />
+    </Style>
+    <Style Selector="Button.icon:pointerover TextBlock.icon-glyph">
+      <Setter Property="Foreground" Value="{DynamicResource BarTitleForeground}" />
+    </Style>
+
+    <!-- 操作按钮仅在鼠标悬停时出现 -->
+    <Style Selector="StackPanel.controls">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.16" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="StackPanel.controls.reveal">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <!-- 底部状态强调线 -->
+    <Style Selector="Border.accent-line">
+      <Setter Property="Height" Value="2" />
+      <Setter Property="Margin" Value="16,0,16,2" />
+      <Setter Property="CornerRadius" Value="1" />
+      <Setter Property="Opacity" Value="0.85" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.35" />
+        </Transitions>
+      </Setter>
+    </Style>
+  </Window.Styles>
+
+  <Border x:Name="Shell" Classes="shell" Cursor="SizeAll">
+    <Panel>
+      <Border Classes="light-source" />
+      <Border Classes="glass-highlight" />
+
+      <Grid RowDefinitions="*,Auto">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="16,0,12,0">
+          <Panel x:Name="StatusDotHost" Grid.Column="0" Width="16" Height="16"
+                 VerticalAlignment="Center" Margin="0,0,12,0" ClipToBounds="False">
+            <Ellipse x:Name="StatusPulse" Classes="status-pulse" Stroke="#34D399" />
+            <Ellipse x:Name="StatusRing" Classes="status-ring" Stroke="#34D399" />
+            <Ellipse x:Name="StatusDot" Classes="status-core" Fill="#34D399" />
+          </Panel>
+
+          <TextBlock Grid.Column="1" Text="AStudio" Classes="title" />
+
+          <Grid Grid.Column="2" ColumnDefinitions="Auto,*" Margin="12,0,0,0">
+            <Border Grid.Column="0" Width="1" Height="12" VerticalAlignment="Center"
+                    Background="{DynamicResource DividerBrush}" />
+            <TextBlock Grid.Column="1" Text="{Binding Message}" Classes="message" Margin="10,0,0,0" />
+          </Grid>
+
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6"
+                      VerticalAlignment="Center" Margin="12,0,0,0">
+            <Border Classes="pill" IsVisible="{Binding ShowTime}">
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <TextBlock Classes="pill-icon" Text="&#xE823;" />
+                <TextBlock Text="{Binding UpdatedAt}" Classes="caption" />
+              </StackPanel>
+            </Border>
+
+            <StackPanel x:Name="Controls" Classes="controls" Orientation="Horizontal" Spacing="2">
+              <Button Classes="icon" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="设置">
+                <TextBlock Classes="icon-glyph" Text="&#xE713;" />
+              </Button>
+              <Button Classes="icon" Command="{Binding ToggleDockCommand}" ToolTip.Tip="{Binding DockText}">
+                <TextBlock Classes="icon-glyph" Text="&#xE70E;" />
+              </Button>
+              <Button Classes="icon" Command="{Binding CloseCommand}" ToolTip.Tip="关闭">
+                <TextBlock Classes="icon-glyph" Text="&#xE8BB;" />
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" x:Name="AccentLine" Classes="accent-line" Background="#34D399" />
+      </Grid>
+    </Panel>
+  </Border>
+</Window>

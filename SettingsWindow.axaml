@@ -1,0 +1,476 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/8"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+        x:Class="AStatus.SettingsWindow"
+        Title="AStatus 设置"
+        Width="800"
+        MinWidth="720" MinHeight="520"
+        Height="600"
+        WindowStartupLocation="CenterScreen"
+        SystemDecorations="None"
+        ExtendClientAreaToDecorationsHint="True"
+        TransparencyLevelHint="Transparent"
+        TransparencyBackgroundFallback="{DynamicResource WindowFallbackBrush}"
+        Background="Transparent">
+  <Window.Styles>
+    <!-- 自定义标题栏：拖动区域 -->
+    <Style Selector="Border.titlebar">
+      <Setter Property="Padding" Value="24,14,16,4" />
+    </Style>
+
+    <!-- Fluent 2 Type Ramp -->
+    <Style Selector="TextBlock.h1">
+      <Setter Property="FontSize" Value="28" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.h2">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.body">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource BarMessageForeground}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="LineHeight" Value="18" />
+    </Style>
+    <Style Selector="TextBlock.value-tag">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontFamily" Value="Consolas, Cascadia Mono, monospace" />
+      <Setter Property="Foreground" Value="{DynamicResource BarMessageForeground}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource BarMutedForeground}" />
+    </Style>
+
+    <!-- 设置卡片：Fluent 2 CardBackgroundFill + CardStroke，悬停投影 -->
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource CardBackgroundFillDefaultBrush}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="16" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.18" />
+          <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.18" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.card:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource BarBorderBrush}" />
+      <Setter Property="BoxShadow" Value="0 2 8 0 #26000000" />
+    </Style>
+
+    <!-- 导航：Fluent 2 NavigationView -->
+    <Style Selector="ListBox#Nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox#Nav ListBoxItem">
+      <Setter Property="Padding" Value="12,9" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Margin" Value="0,2" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel>
+            <Border x:Name="NavBackground" CornerRadius="6" Background="Transparent" />
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              Padding="{TemplateBinding Padding}"
+                              VerticalAlignment="Center" />
+            <Border x:Name="NavIndicator" Width="3" Height="16" CornerRadius="1.5"
+                    HorizontalAlignment="Left" VerticalAlignment="Center"
+                    Background="Transparent" />
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox#Nav ListBoxItem:selected /template/ Border#NavBackground">
+      <Setter Property="Background" Value="{DynamicResource BarHoverBackground}" />
+    </Style>
+    <Style Selector="ListBox#Nav ListBoxItem:selected /template/ Border#NavIndicator">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="ListBox#Nav ListBoxItem:pointerover:not(:selected) /template/ Border#NavBackground">
+      <Setter Property="Background" Value="{DynamicResource BarHoverBackground}" />
+    </Style>
+    <Style Selector="ListBox#Nav ListBoxItem:selected">
+      <Setter Property="Foreground" Value="{DynamicResource BarTitleForeground}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="ListBox#Nav ListBoxItem:selected TextBlock.nav-icon">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrushLight1}" />
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <Style Selector="TextBlock.nav-icon">
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons" />
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource BarMessageForeground}" />
+      <Setter Property="Opacity" Value="0.85" />
+    </Style>
+    <Style Selector="TextBlock.nav-label">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="12,0,0,0" />
+    </Style>
+
+    <!-- 品牌卡片 -->
+    <Style Selector="Border.brand">
+      <Setter Property="Background" Value="{DynamicResource CardBackgroundFillSecondaryBrush}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="12" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.brand-badge">
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="TextBlock.brand-glyph">
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons" />
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.brand-name">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource BarTitleForeground}" />
+    </Style>
+    <Style Selector="TextBlock.brand-sub">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource BarMutedForeground}" />
+    </Style>
+
+    <!-- 窗口控制按钮：Fluent 2 标题栏按钮 -->
+    <Style Selector="Button.caption">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Width" Value="46" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.caption /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="Button.caption:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BarHoverBackground}" />
+    </Style>
+    <Style Selector="Button.caption:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BarPressedBackground}" />
+    </Style>
+    <Style Selector="Button.caption.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#C42B2B" />
+    </Style>
+    <Style Selector="Button.caption.close:pointerover TextBlock.caption-glyph">
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="TextBlock.caption-glyph">
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource BarMessageForeground}" />
+    </Style>
+
+    <!-- 内容页切换淡入 -->
+    <Style Selector="StackPanel.page">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.22" Easing="CircularEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="StackPanel.page.visible">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <!-- 图标按钮 -->
+    <Style Selector="Button.icon">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BarHoverBackground}" />
+    </Style>
+    <Style Selector="TextBlock.icon-glyph">
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Foreground" Value="{DynamicResource BarMessageForeground}" />
+    </Style>
+
+    <!-- 强调色滑块 -->
+    <Style Selector="Slider.accent">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+
+    <!-- 分隔线 -->
+    <Style Selector="Border.divider">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Margin" Value="0,12" />
+      <Setter Property="Background" Value="{DynamicResource DividerBrush}" />
+    </Style>
+  </Window.Styles>
+
+  <Border Background="{DynamicResource WindowFallbackBrush}">
+  <Grid RowDefinitions="Auto,*">
+    <!-- 自定义标题栏 -->
+    <Border Grid.Row="0" Classes="titlebar">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Border Classes="brand-badge" Width="24" Height="24" CornerRadius="6">
+            <TextBlock Classes="brand-glyph" FontSize="13" Text="&#xE9D9;" />
+          </Border>
+          <TextBlock Text="AStatus" FontSize="13" FontWeight="SemiBold"
+                     Foreground="{DynamicResource BarTitleForeground}" VerticalAlignment="Center" />
+        </StackPanel>
+        <Border Grid.Column="1" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="0" VerticalAlignment="Top">
+          <Button Classes="caption close" Click="OnCloseClick" ToolTip.Tip="关闭">
+            <TextBlock Classes="caption-glyph" Text="&#xE8BB;" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="210,Auto,*">
+      <!-- 左侧导航 -->
+      <Border Grid.Column="0" Padding="12,0,12,12">
+        <Grid RowDefinitions="Auto,*">
+          <Border Grid.Row="0" Classes="brand" Margin="0,4,0,14">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Grid.Column="0" Classes="brand-badge" Margin="0,0,10,0">
+                <TextBlock Classes="brand-glyph" Text="&#xE9D9;" />
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                <TextBlock Classes="brand-name" Text="AStatus" />
+                <TextBlock Classes="brand-sub" Text="Fluent 2 · v2.1" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <ListBox Grid.Row="1" x:Name="Nav" SelectionChanged="OnNavChanged" SelectedIndex="0">
+            <ListBoxItem Tag="Appearance">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Classes="nav-icon" Text="&#xE790;" />
+                <TextBlock Classes="nav-label" Text="外观" />
+              </StackPanel>
+            </ListBoxItem>
+            <ListBoxItem Tag="Position">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Classes="nav-icon" Text="&#xE7F4;" />
+                <TextBlock Classes="nav-label" Text="位置" />
+              </StackPanel>
+            </ListBoxItem>
+            <ListBoxItem Tag="Behavior">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Classes="nav-icon" Text="&#xE9E9;" />
+                <TextBlock Classes="nav-label" Text="行为" />
+              </StackPanel>
+            </ListBoxItem>
+            <ListBoxItem Tag="Status">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Classes="nav-icon" Text="&#xE9D9;" />
+                <TextBlock Classes="nav-label" Text="状态" />
+              </StackPanel>
+            </ListBoxItem>
+            <ListBoxItem Tag="About">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Classes="nav-icon" Text="&#xE946;" />
+                <TextBlock Classes="nav-label" Text="关于" />
+              </StackPanel>
+            </ListBoxItem>
+          </ListBox>
+        </Grid>
+      </Border>
+
+      <!-- 左右分隔线 -->
+      <Border Grid.Column="1" Classes="divider" Margin="0,12" />
+
+      <!-- 右侧内容 -->
+      <ScrollViewer Grid.Column="2" Padding="24,8,24,24">
+        <StackPanel Spacing="8">
+          <!-- 外观 -->
+          <StackPanel x:Name="PageAppearance" Classes="page visible" Spacing="8">
+            <TextBlock Text="外观" Classes="h1" Margin="0,0,0,8" />
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="主题" Classes="h2" />
+                  <TextBlock Text="跟随系统会自动匹配 Windows 的深浅色模式。" Classes="body" />
+                </StackPanel>
+                <ComboBox Grid.Column="1" x:Name="ThemeBox" MinWidth="160"
+                          SelectionChanged="OnThemeChanged" VerticalAlignment="Center">
+                  <ComboBoxItem Content="深色" />
+                  <ComboBoxItem Content="浅色" />
+                  <ComboBoxItem Content="跟随系统" />
+                </ComboBox>
+              </Grid>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Text="背景不透明度" Classes="h2" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <Slider x:Name="OpacitySlider" Classes="accent" Minimum="0" Maximum="1"
+                          TickFrequency="0.05" ValueChanged="OnOpacityChanged" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Margin="16,0,0,0" x:Name="OpacityLabel" Classes="value-tag" MinWidth="40"
+                             TextAlignment="Right" />
+                </Grid>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Text="圆角半径" Classes="h2" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <Slider x:Name="RadiusSlider" Classes="accent" Minimum="0" Maximum="28"
+                          TickFrequency="1" ValueChanged="OnRadiusChanged" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Margin="16,0,0,0" x:Name="RadiusLabel" Classes="value-tag" MinWidth="40"
+                             TextAlignment="Right" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- 位置 -->
+          <StackPanel x:Name="PagePosition" Classes="page" Spacing="8" IsVisible="False">
+            <TextBlock Text="位置" Classes="h1" Margin="0,0,0,8" />
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="停靠位置" Classes="h2" />
+                  <TextBlock Text="也可以直接拖动状态条：靠近屏幕上下边缘会自动吸附，放在中间则保持自由位置并记住坐标。" Classes="body" />
+                </StackPanel>
+                <ComboBox Grid.Column="1" x:Name="DockBox" MinWidth="160"
+                          SelectionChanged="OnDockChanged" VerticalAlignment="Center">
+                  <ComboBoxItem Content="屏幕顶端" />
+                  <ComboBoxItem Content="屏幕底部" />
+                  <ComboBoxItem Content="自由位置" />
+                </ComboBox>
+              </Grid>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Text="状态条宽度" Classes="h2" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <Slider x:Name="WidthSlider" Classes="accent" Minimum="320" Maximum="1200"
+                          TickFrequency="10" ValueChanged="OnWidthChanged" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Margin="16,0,0,0" x:Name="WidthLabel" Classes="value-tag" MinWidth="56"
+                             TextAlignment="Right" />
+                </Grid>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Text="离屏幕边缘的距离" Classes="h2" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <Slider x:Name="MarginSlider" Classes="accent" Minimum="0" Maximum="60"
+                          TickFrequency="1" ValueChanged="OnMarginChanged" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Margin="16,0,0,0" x:Name="MarginLabel" Classes="value-tag" MinWidth="56"
+                             TextAlignment="Right" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- 行为 -->
+          <StackPanel x:Name="PageBehavior" Classes="page" Spacing="8" IsVisible="False">
+            <TextBlock Text="行为" Classes="h1" Margin="0,0,0,8" />
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="鼠标悬停自动透明" Classes="h2" />
+                  <TextBlock Text="鼠标移到状态条上时自动隐藏，并且让鼠标穿透到底下的窗口。" Classes="body" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" x:Name="HoverToggle" IsCheckedChanged="OnHoverToggled" />
+              </Grid>
+            </Border>
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="状态点呼吸动画" Classes="h2" />
+                  <TextBlock Text="工作中状态下，状态点会以柔和的节奏呼吸。" Classes="body" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" x:Name="BreathToggle" IsCheckedChanged="OnBreathToggled" />
+              </Grid>
+            </Border>
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="显示时间" Classes="h2" />
+                  <TextBlock Text="在状态条右侧显示状态更新的时间。" Classes="body" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" x:Name="TimeToggle" IsCheckedChanged="OnTimeToggled" />
+              </Grid>
+            </Border>
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="开机自启动" Classes="h2" />
+                  <TextBlock Text="登录 Windows 后自动启动 AStatus。" Classes="body" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" x:Name="AutoStartToggle" IsCheckedChanged="OnAutoStartToggled" />
+              </Grid>
+            </Border>
+          </StackPanel>
+
+          <!-- 状态 -->
+          <StackPanel x:Name="PageStatus" Classes="page" Spacing="8" IsVisible="False">
+            <TextBlock Text="状态" Classes="h1" Margin="0,0,0,8" />
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Text="状态轮询间隔" Classes="h2" />
+                <TextBlock Text="数值越小状态更新越及时，但 CPU 占用略高。" Classes="body" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <Slider x:Name="PollSlider" Classes="accent" Minimum="250" Maximum="5000"
+                          TickFrequency="250" ValueChanged="OnPollChanged" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Margin="16,0,0,0" x:Name="PollLabel" Classes="value-tag" MinWidth="62"
+                             TextAlignment="Right" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- 关于 -->
+          <StackPanel x:Name="PageAbout" Classes="page" Spacing="8" IsVisible="False">
+            <TextBlock Text="关于" Classes="h1" Margin="0,0,0,8" />
+            <Border Classes="card">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Grid.Column="0" Classes="brand-badge" Width="48" Height="48" CornerRadius="10" VerticalAlignment="Top" Margin="0,0,14,0">
+                  <TextBlock Classes="brand-glyph" FontSize="22" Text="&#xE9D9;" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="6">
+                  <TextBlock Text="AStatus" Classes="h1" FontSize="22" />
+                  <TextBlock Text="AStudio 工作状态条，基于 Fluent 2 设计规范构建。" Classes="body" />
+                  <TextBlock x:Name="VersionText" Classes="caption" Margin="0,2,0,0" />
+                  <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                    <Button Content="打开配置目录" Click="OnOpenConfigClick" />
+                    <Button Content="重置所有设置" Click="OnResetClick" />
+                  </StackPanel>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+  </Border>
+</Window>
