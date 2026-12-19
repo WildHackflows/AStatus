@@ -27,6 +27,18 @@ AStudio 工作状态条 —— 一个固定在屏幕顶端或底部状态栏的�
 - 鼠标移到状态条上时自动透明并让鼠标穿透，底下的窗口可直接点击
 - 操作按钮（设置、置顶/置底切换、关闭）仅在鼠标悬停时出现，平时保持极简
 
+### 实际运行效果
+
+状态条置顶在 AStudio 窗口上方，显示当前任务标题与工作时长：
+
+![状态条运行效果 - 上传仓库任务](docs/screenshots/status-working-upload.png)
+
+![状态条运行效果 - Fluent 2 美化任务](docs/screenshots/status-working-fluent2.png)
+
+![状态条运行效果 - 工作区调优任务](docs/screenshots/status-working-workspace.png)
+
+![状态条运行效果 - 安装技能任务](docs/screenshots/status-working-skills.png)
+
 ## 设置页面
 
 鼠标移到状态条上，点击右侧的 ⚙ 图标即可打开设置窗口。
